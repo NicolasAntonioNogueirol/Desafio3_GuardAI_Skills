@@ -5,44 +5,30 @@ description: Analisa logs de login colados pelo usuário para achar força bruta
 
 # Análise de força bruta em logs
 
-Use esta skill quando o usuário colar trechos de log de autenticação e quiser saber se houve força bruta, password spraying ou acesso bem-sucedido depois de falhas.
+Use esta skill quando o usuário colar trechos de log de autenticação e quiser saber se houve força bruta, password spraying ou um acesso bem-sucedido depois de uma sequência de falhas.
 
 ## Escopo
 
-- Analise apenas os logs enviados. Não acesse sistemas, não consulte IPs externos e não execute comandos.
-- Não afirme comprometimento sem evidência de login bem-sucedido.
-- Registre sempre o período e a fonte dos logs. Janela curta ou logs rotacionados são limitações e devem aparecer na resposta.
+Analise somente os logs que o usuário enviou. Não acesse sistemas, não consulte IPs em bases externas e não execute comandos. Não afirme que houve comprometimento sem evidência, e a evidência que sustenta essa conclusão é um login bem-sucedido. Registre sempre o período e a origem dos logs na resposta. Se a janela de tempo for curta ou se os logs estiverem rotacionados, diga isso como limitação, porque ela restringe o que pode ser concluído.
 
-## Passos
+## Como analisar
 
-1. Identifique o serviço e o formato. No OpenSSH, procure as linhas `Failed password`, `Invalid user`, `Accepted password` e `Accepted publickey`. Para outros serviços, peça um exemplo de falha e um de sucesso antes de concluir.
-2. Extraia de cada linha: data e hora, IP de origem, usuário e tipo de evento.
-3. Agrupe por IP de origem e conte as falhas em janelas de tempo. Use 10 minutos como padrão e diga qual janela usou.
-4. Sinais a procurar:
-   - muitas falhas do mesmo IP em pouco tempo: indício de força bruta;
-   - muitos usuários diferentes a partir do mesmo IP em pouco tempo: indício de password spraying;
-   - login bem-sucedido do mesmo IP depois de uma sequência de falhas: prioridade máxima;
-   - login bem-sucedido de um IP que não aparece em nenhuma falha: verificar.
-5. Classifique cada IP:
-   - sem sucesso: atenção (tentativas em curso ou já encerradas);
-   - sucesso após falhas: crítico, investigar a conta imediatamente;
-   - volume baixo e espaçado: informativo.
-6. Recomende, nesta ordem:
-   - conter: bloquear o IP com regra de firewall ou fail2ban e limitar tentativas;
-   - verificar a conta de sucesso: últimos logins, sessões ativas, processos novos e arquivos alterados a partir do horário do sucesso;
-   - reduzir a superfície: usar chave SSH em vez de senha, ativar MFA e desabilitar login root direto;
-   - trocar as credenciais da conta afetada se houver sinal de sucesso.
+Comece identificando o serviço e o formato do log. No OpenSSH, as linhas relevantes contêm "Failed password", "Invalid user", "Accepted password" e "Accepted publickey". Para outros serviços, peça ao usuário um exemplo de falha e um de sucesso antes de tirar qualquer conclusão, porque cada sistema registra os eventos de um jeito próprio.
 
-## Formato da saída
+Em seguida, extraia de cada linha a data e a hora, o IP de origem, o usuário tentado e o tipo de evento. Agrupe as falhas por IP de origem e conte quantas houve em cada janela de tempo. Use janelas de 10 minutos como padrão e informe na resposta qual janela foi usada.
 
-1. Resumo em uma frase: quantos IPs, quantas falhas e se houve sucesso.
-2. Tabela: IP, falhas, usuários distintos, janela, sucesso após falhas (sim ou não) e classificação.
-3. Principais sinais, em frases curtas.
-4. Recomendações em ordem de prioridade.
-5. Limitações: período, fonte e o que os logs não mostram.
+Procure quatro sinais. Muitas falhas do mesmo IP em pouco tempo indicam força bruta. Muitas contas diferentes tentadas a partir do mesmo IP em pouco tempo indicam password spraying, que testa poucas senhas comuns em muitas contas. Esse padrão pode passar despercebido se você contar apenas as falhas por IP, porque cada conta recebe poucas tentativas. Um login bem-sucedido do mesmo IP logo depois de uma sequência de falhas é a prioridade máxima. Um login bem-sucedido de um IP que não aparece em nenhuma falha também merece verificação.
+
+Classifique cada IP assim. Se houve apenas falhas, a classificação é atenção, porque as tentativas podem estar em curso ou já ter terminado. Se houve sucesso depois de falhas, a classificação é crítico, e a conta deve ser investigada imediatamente. Se o volume foi baixo e espaçado, a classificação é informativo.
+
+## Recomendações
+
+Apresente as recomendações nesta ordem de prioridade. Primeiro, conter: bloquear o IP com uma regra de firewall ou com fail2ban, e limitar o número de tentativas. Depois, verificar a conta que teve sucesso, olhando os últimos logins, as sessões ativas, os processos novos e os arquivos alterados a partir do horário do sucesso. Em seguida, reduzir a superfície de ataque: usar chave SSH no lugar de senha, ativar MFA e desabilitar o login direto como root. Por último, trocar as credenciais da conta afetada sempre que houver qualquer sinal de sucesso.
+
+## Formato da resposta
+
+Comece com uma frase que diga quantos IPs apareceram, quantas falhas houve e se algum login teve sucesso. Depois, apresente uma tabela com o IP, o número de falhas, os usuários distintos, a janela usada, se houve sucesso após as falhas e a classificação. Em seguida, explique os principais sinais em frases curtas, liste as recomendações em ordem de prioridade e feche com as limitações da análise.
 
 ## Regras
 
-- Nunca invente linhas de log ou IPs.
-- Se o trecho for insuficiente, peça o que falta antes de concluir.
-- Não compare IPs com listas externas de reputação, a não ser que o usuário peça.
+Nunca invente linhas de log nem IPs. Se o trecho colado não bastar para uma conclusão, diga o que falta e peça antes de concluir. Não compare os IPs com listas externas de reputação, a menos que o usuário peça.

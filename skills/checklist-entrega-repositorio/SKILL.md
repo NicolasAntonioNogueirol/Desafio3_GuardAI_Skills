@@ -9,31 +9,26 @@ Use esta skill antes de enviar um projeto para avaliação, ou quando o usuário
 
 ## Escopo
 
-- Confira os arquivos enviados ou a pasta do projeto. Não altere nada sem pedido explícito.
-- Não confirme que o repositório é público nem que existe no GitHub. Peça ao usuário para confirmar.
+Confira os arquivos enviados ou a pasta do projeto. Não altere nada sem pedido explícito. Não confirme que o repositório é público nem que ele existe no GitHub, porque isso só o usuário pode verificar; peça que ele confirme.
 
-## Passos
+## Como conferir
 
-1. Localize o README na raiz e confirme o nome exato, `README.md`. O GitHub diferencia maiúsculas de minúsculas.
-2. Liste todas as referências locais:
-   - imagens em Markdown: `![texto](caminho)`;
-   - links internos: `[texto](caminho)`;
-   - arquivos citados entre crases, como `script.py` ou `images/01.png`.
-3. Para cada referência, verifique:
-   - o arquivo existe no caminho relativo indicado, com o mesmo nome e as mesmas maiúsculas;
-   - o caminho não é absoluto (começa com `C:\`, `/home/` ou `file://`);
-   - a pasta citada foi incluída. O caso típico é a pasta `images/` não ter sido enviada.
-4. Verifique nomes de arquivos. Espaços, acentos e parênteses podem quebrar links. Sugira nomes com letras, números, hífen e ponto.
-5. Verifique o conteúdo dos arquivos de texto: procure chaves de API, tokens, senhas e dados pessoais. Imagens não podem ser verificadas por esta skill; peça ao usuário para conferi-las.
-6. Compare com a exigência da entrega, se o usuário a colar. Se não colar, diga que não conferiu esse ponto.
+Comece pelo README. Confirme que o arquivo da raiz se chama exatamente `README.md`, porque o GitHub diferencia maiúsculas de minúsculas.
 
-## Formato da saída
+Depois, liste todas as referências locais feitas no README. São três tipos: imagens em Markdown, escritas como `![texto](caminho)`; links internos, escritos como `[texto](caminho)`; e arquivos citados entre crases, como `script.py` ou `images/01.png`.
 
-- Lista de itens com status: OK, FALHA ou NÃO VERIFICADO.
-- Para cada FALHA: arquivo onde aparece, referência exata, motivo e correção sugerida.
-- Ao final, o que o usuário ainda precisa conferir: visibilidade pública, upload das imagens e link da entrega.
+Para cada referência, verifique três coisas. O arquivo precisa existir no caminho relativo indicado, com o mesmo nome e as mesmas maiúsculas. O caminho não pode ser absoluto, ou seja, não pode começar com `C:\`, `/home/` ou `file://`, porque ele só funciona na máquina de quem escreveu. E a pasta citada precisa ter sido incluída na entrega. O caso mais comum de falha é a pasta `images/` não ter sido enviada.
+
+Verifique também os nomes dos arquivos. Espaços, acentos e parênteses podem quebrar links, então sugira nomes com letras, números, hífen e ponto.
+
+Em seguida, leia os arquivos de texto e procure chaves de API, tokens, senhas e dados pessoais. Esta skill não consegue verificar imagens, então peça ao usuário que as confira.
+
+Por fim, se o usuário colar na conversa a exigência da entrega, compare a entrega com ela. Se ele não colar, diga que esse ponto não foi conferido.
+
+## Formato da resposta
+
+Apresente uma lista de itens, cada um com o status OK, FALHA ou NÃO VERIFICADO. Para cada FALHA, informe o arquivo onde o problema aparece, a referência exata, o motivo e a correção sugerida. Ao final, diga o que ainda precisa ser conferido à mão: a visibilidade pública do repositório, o upload das imagens e o link da entrega.
 
 ## Regras
 
-- Confirmar que o caminho existe na pasta não garante que a imagem carrega no GitHub. Isso depende do upload, e deve ser dito assim.
-- Se a pasta de imagens estiver ausente ou vazia, marque como falha.
+Confirmar que o caminho existe na pasta não garante que a imagem aparece no GitHub. Isso depende do upload feito pelo usuário, e a resposta precisa deixar essa diferença clara. Se a pasta de imagens estiver ausente ou vazia, marque o item como FALHA.

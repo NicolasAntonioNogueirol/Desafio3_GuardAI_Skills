@@ -5,48 +5,35 @@ description: Revisa código Python em busca de SQL montado com texto, segredos n
 
 # Revisão de segurança de código Python
 
-Use esta skill quando o usuário pedir para revisar um arquivo ou projeto Python quanto a vulnerabilidades comuns.
+Use esta skill quando o usuário pedir a revisão de um arquivo ou projeto Python em busca de vulnerabilidades comuns.
 
 ## Escopo
 
-- Revise o código enviado. Não execute o código.
-- Não escreva exemplos de ataque nem strings de injeção. Mostre apenas a forma segura.
-- Diga o que não foi analisado: dependências, configuração do servidor e arquivos que não foram enviados.
+Revise o código enviado e não o execute. Não escreva exemplos de ataque nem strings de injeção: mostre apenas a forma segura de cada correção. Diga com clareza o que não foi analisado, como dependências, configuração do servidor e arquivos que não foram enviados.
 
 ## Passo 1: varredura
 
-Procure estes padrões:
+Procure os dez padrões abaixo. Em cada item, a correção vem indicada logo depois da descrição do problema.
 
-1. SQL montado com texto: f-strings, `+`, `%` ou `.format()` dentro de uma consulta passada a `execute`. Correção: placeholders com tupla de parâmetros.
-2. Segredos no código: senhas, chaves de API ou tokens escritos em strings. Correção: variáveis de ambiente ou arquivo de configuração fora do repositório.
-3. Hash inadequado para senhas: MD5 ou SHA-1 para senhas, ou SHA-256 puro sem sal. Correção: bcrypt, scrypt ou Argon2. Quando houver SHA-256 sem sal, registre como atenção e explique que o problema é o tipo de hash, não a injeção.
-4. Aleatoriedade para segurança: uso de `random` para tokens, senhas temporárias ou identificadores de sessão. Correção: módulo `secrets`.
-5. Execução dinâmica: `eval` ou `exec` com dados externos. Correção: não executar; usar leitura de formato específico.
-6. Comandos de sistema: `subprocess` com `shell=True` e dados interpolados, ou `os.system`. Correção: lista de argumentos, sem shell.
-7. Desserialização insegura: `pickle.load` em dados não confiáveis, ou `yaml.load` sem `SafeLoader`. Correção: formato seguro, como JSON, ou loader seguro.
-8. Caminhos vindos da entrada: `open` com caminho do usuário sem validação. Correção: normalizar o caminho e restringi-lo a um diretório base.
-9. TLS desligado: `verify=False` em requisições. Correção: manter a verificação.
-10. Senhas em logs: `print` ou `logging` com senha, token ou dado pessoal.
+1. SQL montado com texto: f-strings, `+`, `%` ou `.format()` dentro de uma consulta passada a `execute`. Correção: usar placeholders, com os valores passados em uma tupla separada.
+2. Segredos no código: senhas, chaves de API ou tokens escritos diretamente em strings. Correção: variáveis de ambiente ou um arquivo de configuração fora do repositório.
+3. Hash inadequado para senhas: MD5 ou SHA-1 para senhas, ou SHA-256 puro, sem sal. Correção: bcrypt, scrypt ou Argon2. Quando encontrar SHA-256 sem sal, registre o caso como atenção e explique que o problema é o tipo de hash, e não uma injeção.
+4. Aleatoriedade fraca para segurança: uso de `random` para tokens, senhas temporárias ou identificadores de sessão. Correção: usar o módulo `secrets`.
+5. Execução dinâmica: `eval` ou `exec` com dados externos. Correção: não executar o dado; ler apenas um formato específico.
+6. Comandos de sistema: `subprocess` com `shell=True` e dados interpolados, ou `os.system`. Correção: passar uma lista de argumentos, sem shell.
+7. Desserialização insegura: `pickle.load` em dados não confiáveis, ou `yaml.load` sem `SafeLoader`. Correção: usar um formato seguro, como JSON, ou um loader seguro.
+8. Caminhos vindos da entrada: `open` com um caminho informado pelo usuário, sem validação. Correção: normalizar o caminho e restringi-lo a um diretório base.
+9. TLS desligado: `verify=False` em requisições. Correção: manter a verificação do certificado.
+10. Senhas em logs: `print` ou `logging` registrando senha, token ou dado pessoal.
 
 ## Passo 2: achados
 
-Para cada achado, registre:
-- arquivo e linha;
-- categoria, da lista acima;
-- severidade: alta, média ou baixa;
-- uma frase explicando o risco;
-- a correção, com um trecho mínimo do código corrigido.
+Para cada achado, registre o arquivo e a linha, a categoria da lista acima, a severidade (alta, média ou baixa), uma frase explicando o risco e a correção, com um trecho mínimo do código já corrigido. Se você não tiver certeza de que o achado é um problema real, marque-o como possível e explique o que confirmaria.
 
-Se não tiver certeza de que é um problema real, marque como 'possível' e explique o que confirmaria.
+## Formato da resposta
 
-## Formato da saída
-
-1. Resumo: quantos achados por severidade.
-2. Lista de achados, da maior para a menor severidade.
-3. Pontos que não foram analisados.
+Comece com a quantidade de achados por severidade. Depois, liste os achados, do mais grave para o menos grave. Por fim, diga quais pontos não foram analisados.
 
 ## Regras
 
-- Não reporte um achado sem a linha.
-- Não marque como problema uma consulta que já usa parâmetros.
-- Ao revisar código de estudo, explique o motivo de cada correção, não só o trecho corrigido.
+Não reporte um achado sem indicar a linha. Não marque como problema uma consulta que já usa parâmetros. Quando a revisão for de código de estudo, explique o motivo de cada correção, e não apenas mostre o trecho corrigido.
